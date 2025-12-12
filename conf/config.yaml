@@ -1,0 +1,31 @@
+# --- conf/config.yaml ---
+# 实验元数据，用于 WandB 名称和筛选
+experiment:
+  name: "baseline_image_tool_v1"
+  model_id: "qwen-max-latest" # 从 llm_cfg 提取
+  
+# LLM 模型配置 (对应原始代码中的 llm_cfg)
+llm:
+  model_type: "qwen_dashscope"
+  # api_key: "YOUR_DASHSCOPE_API_KEY"  # 敏感信息通常通过环境变量或 Vault 传递
+  generate_cfg:
+    top_p: 0.8
+    temperature: 0.7 # 移动到 llm 层级，因为它属于模型生成参数
+    
+# Agent 核心配置 (对应 system_instruction 和 tools)
+agent:
+  system_instruction: '''
+    在收到用户的请求后，你应该：
+    - 首先绘制一幅图像，得到图像的url，
+    - 然后运行代码`request.get`以下载该图像的url，
+    - 最后从给定的文档中选择一个图像操作进行图像处理。
+    用 `plt.show()` 展示图像。
+    你总是用中文回复用户。
+    ''' # 完整复制 system_instruction
+  function_list: ['my_image_gen', 'code_interpreter'] # 对应 tools 变量
+  
+# 数据/评估 配置 (对应 files 和评估任务)
+data:
+  files: ['./examples/resource/doc.pdf'] # 对应 files 变量
+  # 实验用的固定测试任务，用于评估 Agent 的任务完成度
+  test_query: "绘制一只狗并将其旋转 90 度，告诉我你做了什么。"
